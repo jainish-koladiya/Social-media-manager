@@ -37,6 +37,8 @@ export default tseslint.config(
    */
   {
     files: ['apps/api/src/**/*.ts'],
+    // Unit tests may import the file under test directly.
+    ignores: ['apps/api/src/**/*.test.ts'],
     plugins: { boundaries },
     settings: {
       'boundaries/include': ['apps/api/src/**/*'],

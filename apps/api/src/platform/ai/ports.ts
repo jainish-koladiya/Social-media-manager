@@ -1,4 +1,4 @@
-import type { ZodType } from 'zod';
+import type { ZodType, ZodTypeDef } from 'zod';
 
 /** Which model tier to use. Adapters map tiers to concrete model ids. */
 export type ModelTier = 'fast' | 'lite';
@@ -16,7 +16,8 @@ export interface JsonRequest<T> {
   tier: ModelTier;
   system: string;
   user: string;
-  schema: ZodType<T>;
+  /** Output type T is the parsed (post-default) type; the input may differ. */
+  schema: ZodType<T, ZodTypeDef, unknown>;
   maxOutputTokens: number;
   temperature?: number;
 }
