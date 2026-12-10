@@ -3,7 +3,7 @@
 import { type Run, RunEventSchema, type RunStatus } from '@acs/contracts';
 import { useEffect, useState } from 'react';
 
-import { api } from './api';
+import { MOCK_API, api } from './api';
 
 export interface RunProgress {
   status: RunStatus | null;
@@ -58,6 +58,15 @@ export function useRunEvents(workspaceId: string, runId: string | null): RunProg
       }
       pollTimer = setTimeout(() => void poll(), POLL_MS);
     };
+
+    if (MOCK_API) {
+      // Mock mode has no SSE server; polling shows the same progress.
+      void poll();
+      return () => {
+        stopped = true;
+        if (pollTimer) clearTimeout(pollTimer);
+      };
+    }
 
     const source = new EventSource(`/api${base}/events`);
     source.onmessage = (message: MessageEvent<string>) => {

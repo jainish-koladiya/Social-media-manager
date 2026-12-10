@@ -73,6 +73,28 @@ create your first posts.
 - Without `GEMINI_API_KEY`, runs fail with a clear "not configured" message,
   and the credits are refunded.
 
+## UI-only mode (dummy data, no backend)
+
+Use this to see and work on the UI without Postgres, Redis or AI keys:
+
+```bash
+pnpm install
+pnpm dev:ui          # http://localhost:3000
+```
+
+It sets `NEXT_PUBLIC_MOCK_API=true`. The app then answers API calls in the
+browser from dummy JSON in `apps/web/src/mocks/`:
+
+- one signed-in user, an "Obsio Solutions" workspace on Pro, a brand, and
+  five ideas, one of them failed
+- one run in progress when the page loads
+- new ideas step through queued → researching → writing → reviewing →
+  ready in about 10 seconds
+- edits and new brands are kept in memory until you reload
+
+The mock code is loaded with a dynamic import, so it never ships in a
+normal build.
+
 ## Scripts
 
 | Command                                      | What it does                                          |

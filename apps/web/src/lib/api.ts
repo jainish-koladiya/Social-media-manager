@@ -1,5 +1,8 @@
 import { ApiErrorSchema, ERROR_CODES } from '@acs/contracts';
 
+/** Set NEXT_PUBLIC_MOCK_API=true to run the UI on dummy data, without the API. */
+export const MOCK_API = process.env.NEXT_PUBLIC_MOCK_API === 'true';
+
 /** Error thrown for any non-2xx API response, carrying the API's error envelope. */
 export class ApiRequestError extends Error {
   constructor(
@@ -26,6 +29,13 @@ export interface RequestOptions {
  * session cookie is sent automatically).
  */
 export async function api<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  if (MOCK_API) {
+    // UI-only mode: dummy JSON served in the browser. The import is
+    // dynamic, so mock code never ships in a normal build.
+    const { mockApi } = await import('@/mocks/mock-api');
+    return mockApi<T>(path, options);
+  }
+
   const headers: Record<string, string> = { Accept: 'application/json' };
   if (options.body !== undefined) headers['Content-Type'] = 'application/json';
   if (options.idempotencyKey) headers['Idempotency-Key'] = options.idempotencyKey;

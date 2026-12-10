@@ -97,10 +97,10 @@ function PostEditor({
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_440px]">
+    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_440px]">
       <div className="flex flex-col gap-4">
         {post.platform === 'reddit' ? (
-          <div className="grid gap-4 sm:grid-cols-[1fr_200px]">
+          <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_180px]">
             <Field label="Title">
               {({ id }) => (
                 <Input
@@ -220,7 +220,7 @@ function PostEditor({
         </p>
       </div>
 
-      <div className="lg:sticky lg:top-20 lg:self-start">
+      <div className="xl:sticky xl:top-20 xl:self-start">
         <p className="mb-2 text-xs font-medium tracking-wide text-ink-2 uppercase">
           {rules.label} preview
         </p>

@@ -46,7 +46,7 @@ export default function IdeaPage() {
         actions={<RunStatusBadge status={progress.status ?? run?.status ?? null} />}
       />
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="grid gap-6 2xl:grid-cols-[minmax(0,1fr)_320px]">
         <div className="flex min-w-0 flex-col gap-6">
           {run?.status === 'failed' && run.error ? <Alert tone="danger">{run.error}</Alert> : null}
 
