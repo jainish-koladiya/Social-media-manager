@@ -1,0 +1,20 @@
+// Module: usage (every AI call, for cost and margin per workspace)
+
+model AiUsageEvent {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  workspaceId  String?  @map("workspace_id") @db.Uuid
+  runId        String?  @map("run_id") @db.Uuid
+  provider     String   @db.VarChar(40)
+  model        String   @db.VarChar(80)
+  /// research | write | review | image
+  operation    String   @db.VarChar(40)
+  inputTokens  Int      @map("input_tokens")
+  outputTokens Int      @map("output_tokens")
+  costUsd      Decimal  @map("cost_usd") @db.Decimal(12, 6)
+  latencyMs    Int      @map("latency_ms")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([workspaceId, createdAt])
+  @@index([createdAt])
+  @@map("ai_usage_events")
+}

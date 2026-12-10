@@ -1,0 +1,39 @@
+// Module: workspace
+
+enum MemberRole {
+  owner
+  admin
+  editor
+  viewer
+
+  @@map("member_role")
+}
+
+model Workspace {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  name        String   @db.VarChar(60)
+  slug        String   @unique @db.VarChar(80)
+  /// identity.User id (cross-module reference)
+  createdById String   @map("created_by_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  members Member[]
+
+  @@map("workspaces")
+}
+
+model Member {
+  id          String     @id @default(uuid(7)) @db.Uuid
+  workspaceId String     @map("workspace_id") @db.Uuid
+  /// identity.User id (cross-module reference)
+  userId      String     @map("user_id") @db.Uuid
+  role        MemberRole
+  createdAt   DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, userId])
+  @@index([userId])
+  @@map("members")
+}

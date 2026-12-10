@@ -1,0 +1,56 @@
+// Module: credits
+// The balance lives on credit_accounts and changes only under a row lock,
+// in the same transaction as the append-only ledger row that explains it.
+
+enum CreditReason {
+  plan_grant
+  topup
+  reserve
+  release
+  adjustment
+
+  @@map("credit_reason")
+}
+
+enum ReservationStatus {
+  held
+  committed
+  released
+
+  @@map("reservation_status")
+}
+
+model CreditAccount {
+  workspaceId String   @id @map("workspace_id") @db.Uuid
+  balance     Int      @default(0)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("credit_accounts")
+}
+
+model CreditLedger {
+  id           String       @id @default(uuid(7)) @db.Uuid
+  workspaceId  String       @map("workspace_id") @db.Uuid
+  delta        Int
+  balanceAfter Int          @map("balance_after")
+  reason       CreditReason
+  refType      String?      @map("ref_type") @db.VarChar(40)
+  refId        String?      @map("ref_id") @db.Uuid
+  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([workspaceId, createdAt(sort: Desc)])
+  @@map("credit_ledger")
+}
+
+model CreditReservation {
+  /// The generation run the credits are held for.
+  runId       String            @id @map("run_id") @db.Uuid
+  workspaceId String            @map("workspace_id") @db.Uuid
+  amount      Int
+  status      ReservationStatus @default(held)
+  createdAt   DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([status, createdAt])
+  @@map("credit_reservations")
+}
