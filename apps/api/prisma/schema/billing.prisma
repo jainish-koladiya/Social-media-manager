@@ -1,0 +1,47 @@
+// Module: billing
+
+enum PlanCode {
+  free
+  pro
+  team
+
+  @@map("plan_code")
+}
+
+enum SubscriptionStatus {
+  active
+  past_due
+  canceled
+
+  @@map("subscription_status")
+}
+
+model Plan {
+  code           PlanCode @id
+  name           String   @db.VarChar(40)
+  monthlyCredits Int      @map("monthly_credits")
+  priceUsdCents  Int      @map("price_usd_cents")
+  /// { seats, brands, liveResearch, aiImages, writerModel }
+  limits         Json
+
+  subscriptions Subscription[]
+
+  @@map("plans")
+}
+
+model Subscription {
+  id               String             @id @default(uuid(7)) @db.Uuid
+  workspaceId      String             @unique @map("workspace_id") @db.Uuid
+  planCode         PlanCode           @map("plan_code")
+  status           SubscriptionStatus @default(active)
+  /// none | dodo | razorpay
+  provider         String             @default("none") @db.VarChar(20)
+  providerRef      String?            @map("provider_ref") @db.VarChar(120)
+  currentPeriodEnd DateTime?          @map("current_period_end") @db.Timestamptz(3)
+  createdAt        DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  plan Plan @relation(fields: [planCode], references: [code])
+
+  @@map("subscriptions")
+}

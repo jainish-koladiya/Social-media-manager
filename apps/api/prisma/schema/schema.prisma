@@ -1,0 +1,15 @@
+// Multi-file schema: one file per business module (see docs/adr/0001).
+// Rules:
+//  - a module reads and writes only its own models
+//  - cross-module references are plain uuid columns (no Prisma relation),
+//    so modules can later move to their own database without rewrites
+//  - every tenant table carries workspace_id
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}

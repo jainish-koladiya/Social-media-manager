@@ -1,0 +1,55 @@
+{
+  "name": "@acs/api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "NestJS modular monolith: HTTP API (main.api) and background worker (main.worker).",
+  "scripts": {
+    "build": "nest build",
+    "dev": "nest start --watch --entryFile main.api",
+    "dev:worker": "nest start --watch --entryFile main.worker",
+    "start": "node dist/main.api.js",
+    "start:worker": "node dist/main.worker.js",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src",
+    "test": "node --import tsx --test \"src/**/*.test.ts\"",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:seed": "tsx prisma/seed.ts"
+  },
+  "prisma": {
+    "schema": "prisma/schema",
+    "seed": "tsx prisma/seed.ts"
+  },
+  "dependencies": {
+    "@acs/contracts": "workspace:*",
+    "@acs/platform-rules": "workspace:*",
+    "@acs/prompts": "workspace:*",
+    "@google/genai": "^1.10.0",
+    "@nestjs/bullmq": "^11.0.2",
+    "@nestjs/common": "^11.1.5",
+    "@nestjs/core": "^11.1.5",
+    "@nestjs/platform-express": "^11.1.5",
+    "@prisma/client": "^6.16.2",
+    "bullmq": "^5.56.0",
+    "cookie-parser": "^1.4.7",
+    "helmet": "^8.1.0",
+    "ioredis": "^5.6.1",
+    "nestjs-pino": "^4.4.0",
+    "pino": "^9.7.0",
+    "pino-http": "^10.5.0",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "zod": "^3.25.76",
+    "zod-to-json-schema": "^3.24.6"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "^11.0.7",
+    "@types/cookie-parser": "^1.4.9",
+    "@types/express": "^5.0.3",
+    "@types/node": "^22.15.0",
+    "pino-pretty": "^13.0.0",
+    "prisma": "^6.16.2",
+    "tsx": "^4.20.3",
+    "typescript": "^5.9.2"
+  }
+}

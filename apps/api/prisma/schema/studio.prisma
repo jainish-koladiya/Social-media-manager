@@ -1,0 +1,121 @@
+// Module: studio (ideas, runs, posts, versions)
+
+enum Platform {
+  linkedin
+  instagram
+  x
+  facebook
+  threads
+  reddit
+
+  @@map("platform")
+}
+
+enum Tone {
+  professional
+  friendly
+  bold
+  educational
+  witty
+
+  @@map("tone")
+}
+
+enum RunStatus {
+  queued
+  researching
+  writing
+  reviewing
+  done
+  failed
+
+  @@map("run_status")
+}
+
+enum PostAuthor {
+  ai
+  user
+
+  @@map("post_author")
+}
+
+model ContentIdea {
+  id              String     @id @default(uuid(7)) @db.Uuid
+  workspaceId     String     @map("workspace_id") @db.Uuid
+  /// identity.User id (cross-module reference)
+  createdById     String     @map("created_by_id") @db.Uuid
+  /// brand.Brand id (cross-module reference)
+  brandId         String?    @map("brand_id") @db.Uuid
+  prompt          String     @db.VarChar(500)
+  tone            Tone
+  audience        String     @default("") @db.VarChar(200)
+  platforms       Platform[]
+  researchEnabled Boolean    @map("research_enabled")
+  createdAt       DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  runs  GenerationRun[]
+  posts GeneratedPost[]
+
+  @@index([workspaceId, createdAt(sort: Desc)])
+  @@map("content_ideas")
+}
+
+model GenerationRun {
+  /// UUIDv7 minted by the app: credits are reserved against it before insert.
+  id              String    @id @db.Uuid
+  workspaceId     String    @map("workspace_id") @db.Uuid
+  ideaId          String    @map("idea_id") @db.Uuid
+  status          RunStatus @default(queued)
+  /// { research, writer, review } prompt versions used
+  promptVersions  Json?     @map("prompt_versions")
+  model           String?   @db.VarChar(80)
+  creditsReserved Int       @map("credits_reserved")
+  errorCode       String?   @map("error_code") @db.VarChar(60)
+  error           String?   @db.VarChar(500)
+  startedAt       DateTime? @map("started_at") @db.Timestamptz(3)
+  finishedAt      DateTime? @map("finished_at") @db.Timestamptz(3)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  idea ContentIdea @relation(fields: [ideaId], references: [id], onDelete: Cascade)
+
+  @@index([ideaId, createdAt(sort: Desc)])
+  @@index([status, updatedAt])
+  @@map("generation_runs")
+}
+
+model GeneratedPost {
+  id               String   @id @default(uuid(7)) @db.Uuid
+  workspaceId      String   @map("workspace_id") @db.Uuid
+  ideaId           String   @map("idea_id") @db.Uuid
+  platform         Platform
+  currentVersionId String?  @unique @map("current_version_id") @db.Uuid
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  idea     ContentIdea   @relation(fields: [ideaId], references: [id], onDelete: Cascade)
+  versions PostVersion[]
+
+  @@unique([ideaId, platform])
+  @@map("generated_posts")
+}
+
+model PostVersion {
+  id          String     @id @default(uuid(7)) @db.Uuid
+  workspaceId String     @map("workspace_id") @db.Uuid
+  postId      String     @map("post_id") @db.Uuid
+  versionNo   Int        @map("version_no")
+  author      PostAuthor
+  /// PostBody from @acs/contracts
+  body        Json
+  /// PostReview from @acs/contracts
+  review      Json?
+  runId       String?    @map("run_id") @db.Uuid
+  createdAt   DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  post GeneratedPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, versionNo])
+  @@map("post_versions")
+}

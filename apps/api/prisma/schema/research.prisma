@@ -1,0 +1,37 @@
+// Module: research
+
+model ResearchResult {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  workspaceId String   @map("workspace_id") @db.Uuid
+  /// studio.ContentIdea id (cross-module reference)
+  ideaId      String   @map("idea_id") @db.Uuid
+  /// studio.GenerationRun id (cross-module reference)
+  runId       String   @unique @map("run_id") @db.Uuid
+  /// gemini-grounding | tavily | cache
+  provider    String   @db.VarChar(40)
+  summary     String   @default("")
+  /// [{ ref, text, sourcePositions: number[] }]
+  facts       Json
+  cacheKey    String   @map("cache_key") @db.Char(64)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  sources ResearchSource[]
+
+  @@index([ideaId, createdAt(sort: Desc)])
+  @@map("research_results")
+}
+
+model ResearchSource {
+  id          String  @id @default(uuid(7)) @db.Uuid
+  workspaceId String  @map("workspace_id") @db.Uuid
+  resultId    String  @map("result_id") @db.Uuid
+  position    Int
+  url         String  @db.VarChar(2048)
+  title       String  @db.VarChar(300)
+  publisher   String? @db.VarChar(120)
+
+  result ResearchResult @relation(fields: [resultId], references: [id], onDelete: Cascade)
+
+  @@unique([resultId, position])
+  @@map("research_sources")
+}
