@@ -30,6 +30,10 @@ export default tseslint.config(
       'no-console': ['error', { allow: ['warn', 'error'] }],
     },
   },
+  {
+    files: ['apps/web/**/*.{ts,tsx}'],
+    languageOptions: { globals: { ...globals.browser } },
+  },
   /**
    * Module boundaries for the API (see docs/adr/0001-modular-monolith.md).
    * A business module may only be imported through its public `index.ts`.

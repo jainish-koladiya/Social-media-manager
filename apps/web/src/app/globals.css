@@ -1,0 +1,65 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens from the Venture CRM UI kit (Figma, Styleguide page):
+ * monochrome surfaces, thin #E4E4E4 borders, black primary actions,
+ * 4 px radius, Inter, and soft tinted status pills.
+ */
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  /* Content */
+  --color-ink: #000000;
+  --color-ink-2: #727272;
+  --color-ink-3: #afafaf;
+  --color-ink-disabled: #d8d8d8;
+  --color-ink-90: #4b4b4b;
+
+  /* Surfaces */
+  --color-surface: #ffffff;
+  --color-surface-2: #f9f9f9;
+  --color-surface-3: #f2f2f2;
+
+  /* Borders */
+  --color-line: #e4e4e4;
+  --color-line-strong: #afafaf;
+
+  /* Status: text / pill background */
+  --color-info: #4976f4;
+  --color-info-soft: #edf2fe;
+  --color-success: #589e67;
+  --color-success-soft: #eef5f0;
+  --color-warning: #d28e3d;
+  --color-warning-soft: #fbf4ec;
+  --color-danger: #af4b4b;
+  --color-danger-soft: #f7eded;
+  --color-accent: #954baf;
+  --color-accent-soft: #f4edf7;
+
+  /* Type scale (Heading/Desktop + Body) */
+  --text-h3: 2rem;
+  --text-h3--line-height: 1.2;
+  --text-h4: 1.75rem;
+  --text-h4--line-height: 1.2;
+  --text-h5: 1.5rem;
+  --text-h5--line-height: 1.2;
+  --text-h6: 1.25rem;
+  --text-h6--line-height: 1.2;
+}
+
+html,
+body {
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+body {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-info);
+  outline-offset: 2px;
+}
