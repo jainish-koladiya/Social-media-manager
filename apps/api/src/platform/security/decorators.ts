@@ -1,13 +1,21 @@
 import type { Role, SessionUser } from '@acs/contracts';
-import { type ExecutionContext, SetMetadata, createParamDecorator } from '@nestjs/common';
+import {
+  type ExecutionContext,
+  SetMetadata,
+  UseGuards,
+  UseInterceptors,
+  applyDecorators,
+  createParamDecorator,
+} from '@nestjs/common';
 import type { Request } from 'express';
 
 import { Errors } from '../http/errors';
+import { IdempotencyInterceptor } from './idempotency.interceptor';
+import { IS_PUBLIC, MIN_ROLE, RATE_LIMIT } from './metadata';
+import { RateLimitGuard } from './rate-limit.guard';
 import type { Membership } from './request-context';
 
-export const IS_PUBLIC = 'acs:isPublic';
-export const MIN_ROLE = 'acs:minRole';
-export const RATE_LIMIT = 'acs:rateLimit';
+export { IS_PUBLIC, MIN_ROLE, RATE_LIMIT } from './metadata';
 
 /** Skip the session guard (sign-in, health, webhooks). */
 export const Public = () => SetMetadata(IS_PUBLIC, true);
@@ -24,7 +32,12 @@ export interface RateLimitRule {
   by: 'ip' | 'user';
 }
 
-export const RateLimit = (rule: RateLimitRule) => SetMetadata(RATE_LIMIT, rule);
+/** Attaches the rule and the guard that enforces it (runs after the global SessionGuard). */
+export const RateLimit = (rule: RateLimitRule) =>
+  applyDecorators(SetMetadata(RATE_LIMIT, rule), UseGuards(RateLimitGuard));
+
+/** Requires an Idempotency-Key header and replays the first response for retries. */
+export const Idempotent = () => UseInterceptors(IdempotencyInterceptor);
 
 export const CurrentUser = createParamDecorator(
   (_: unknown, ctx: ExecutionContext): SessionUser => {
