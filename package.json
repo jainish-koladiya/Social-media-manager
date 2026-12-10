@@ -1,0 +1,32 @@
+{
+  "name": "ai-content-studio",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:generate": "pnpm --filter @acs/api prisma:generate",
+    "db:migrate": "pnpm --filter @acs/api prisma:migrate",
+    "db:seed": "pnpm --filter @acs/api prisma:seed",
+    "infra:up": "docker compose -f infra/compose.dev.yaml up -d",
+    "infra:down": "docker compose -f infra/compose.dev.yaml down"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.30.0",
+    "eslint": "^9.30.0",
+    "eslint-plugin-boundaries": "^5.0.1",
+    "globals": "^16.3.0",
+    "prettier": "^3.6.2",
+    "turbo": "^2.5.4",
+    "typescript": "^5.9.2",
+    "typescript-eslint": "^8.38.0"
+  }
+}
