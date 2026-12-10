@@ -41,6 +41,8 @@ export const EnvSchema = z
     GROUNDING_DAILY_LIMIT: z.coerce.number().int().nonnegative().default(1400),
 
     TAVILY_API_KEY: optionalString,
+    /** USD per basic search, for cost tracking. Check your Tavily plan. */
+    TAVILY_PRICE_PER_SEARCH: z.coerce.number().nonnegative().default(0),
 
     EMAIL_FROM: z.string().min(3).default('AI Content Studio <no-reply@example.com>'),
     RESEND_API_KEY: optionalString,
